@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Administracion{% endblock %}
+
+{% block content %}
+<main class="contenedor cuerpo-pagina">
+    <span class="etiqueta">GESTION INTERNA</span>
+    <h1>Panel de administracion</h1>
+    <p class="texto-suave">Control de inventario, prstamos y sanciones de la biblioteca.</p>
+    
+    <div class="metricas">
+        <div><strong>{{ libros.count|default:"0" }}</strong><span>Libros</span></div>
+        <div><strong>{{ ejemplares }}</strong><span>Ejemplares</span></div>
+        <div><strong>{{ disponibles }}</strong><span>Disponibles</span></div>
+        <div><strong>{{ prestamos|length }}</strong><span>Prestamos activos</span></div>
+    </div>    
+    <div class="acciones-admin">
+        <a class="boton boton-azul" href="{% url 'inventario' %}"> Ver Inventario de Libros</a>
+        <a class="boton boton-rojo" href="{% url 'crear_multa' %}">+ Registrar multa</a>
+    </div>
+
+    <!-- Seccion de Reservas Pendientes -->
+    <section class="panel mt-4">
+        <h2>Reservas pendientes de aprobación</h2>
+        <div class="tabla-scroll">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Lector</th>
+                        <th>Libro</th>
+                        <th>Fecha</th>
+                        <th>Accion</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in reservas_pendientes %}
+                        <tr>
+                            <td>{{ r.lector.username }}</td>
+                            <td>{{ r.libro.titulo }}</td>
+                            <td>{{ r.fecha|date:"d/m/Y H:i" }}</td>
+                            <td>
+                                <form method="post" action="{% url 'aceptar_reserva' r.pk %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-success">Aceptar prestamo</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="4">No hay reservas pendientes de aprobacion.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Seccion de Prestamos Activos -->
+    <section class="panel mt-4">
+        <h2>Prestamos activos</h2>
+        <div class="tabla-scroll">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Lector</th>
+                        <th>Libro</th>
+                        <th>Vencimiento</th>
+                        <th>Registrar devolucion</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in prestamos %}
+                        <tr>
+                            <td>{{ p.lector.username }}</td>
+                            <td>{{ p.ejemplar.libro.titulo }}</td>
+                            <td>{{ p.vencimiento|date:"d/m/Y" }}</td>
+                            <td>
+                                <form method="post" action="{% url 'devolver' p.pk %}" class="devolucion">
+                                    {% csrf_token %}
+                                    <select name="estado_ejemplar" class="form-select form-select-sm">
+                                        <option value="disponible">En buen estado</option>
+                                        <option value="danado">Dañado</option>
+                                        <option value="baja">Dar de baja</option>
+                                    </select>
+                                    <button class="btn btn-sm btn-outline-primary">Confirmar</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="4">No hay prestamos activos.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Seccien de Multas Pendientes -->
+    <section class="panel mt-4">
+        <h2>Multas pendientes</h2>
+        {% for m in multas %}
+            <div class="fila-panel">
+                <div>
+                    <strong>{{ m.lector.username }} · {{ m.motivo }}</strong>
+                    <small>{{ m.fecha|date:"d/m/Y" }}</small>
+                </div>
+                <b>${{ m.monto }} CLP</b>
+            </div>
+        {% empty %}
+            <p>No hay multas pendientes.</p>
+        {% endfor %}
+    </section>
+</main>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Inventario de Libros{% endblock %}
+
+{% block content %}
+<main class="contenedor cuerpo-pagina">
+    <a class="enlace" href="{% url 'panel_admin' %}">← Volver a administración</a>
+    
+    <div class="d-flex justify-content-between align-items-center my-4">
+        <div>
+            <span class="etiqueta">CONTROL DE STOCK</span>
+            <h1>Inventario de libros</h1>
+        </div>
+        <!-- Botones de gestio  -->
+        <div class="acciones-admin">
+            <a href="{% url 'crear_libro' %}" class="boton boton-azul">+ Agregar libro</a>
+            <a href="{% url 'crear_ejemplar' %}" class="boton boton-azul">+ Agregar ejemplar</a>
+        </div>
+    </div>
+    <form method="get" class="buscador mb-4">
+    <input name="q" value="{{ q }}" placeholder="Buscar en inventario por título, autor o ISBN..." class="form-control d-inline-block w-auto me-2">
+    <button type="submit" class="boton boton-azul">Buscar</button>
+    {% if q %}
+        <a href="{% url 'inventario' %}" class="boton boton-claro ms-2">Limpiar</a>
+    {% endif %}
+</form>
+
+    <div class="table-responsive bg-white p-3 rounded shadow-sm">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Portada</th>
+                    <th>Titulo y Autor</th>
+                    <th>Categoria</th>
+                    <th>Ejemplares</th>
+                    <th>Disponibles</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for libro in libros %}
+                    <tr>
+                        <td style="width: 70px;">
+                            {% if libro.imagen %}
+                                <img src="{% static libro.imagen %}" alt="{{ libro.titulo }}" style="width: 50px; height: 70px; object-fit: cover; border-radius: 4px;">
+                            {% else %}
+                                <span class="badge bg-secondary">Sin foto</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <strong>{{ libro.titulo }}</strong><br>
+                            <small class="text-muted">{{ libro.autor }}</small>
+                        </td>
+                        <td>{{ libro.categoria|default:"General" }}</td>
+                        <td><b>{{ libro.total_ejemplares }}</b></td>
+                        <td><b>{{ libro.disponibles }}</b></td>
+                        <td>
+                            <a href="{% url 'editar_libro' libro.pk %}" class="boton boton-azul btn-sm">Editar / Foto</a>
+                            <a href="{% url 'detalle_libro' libro.pk %}" class="boton boton-claro btn-sm">Ver</a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-4">No hay libros registrados en el inventario.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</main>
+{% endblock %}

@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Catalogo de libros{% endblock %}
+
+{% block content %}
+<section class="pagina-cabecera">
+    <div class="contenedor">
+        <span class="etiqueta etiqueta-clara">EXPLORA Y DESCUBRE</span>
+        <h1>Catalogo de libros</h1>
+        <p>Consulta ejemplares, disponibilidad y opiniones de otros lectores.</p>
+    </div>
+</section>
+
+<main class="contenedor cuerpo-pagina">
+    <!-- Formulario de Busqueda y Filtrado -->
+    <form method="get" class="buscador">
+        <input name="q" value="{{ q }}" placeholder="Buscar por titulo, autor o ISBN">
+        
+        <select name="categoria">
+            <option value="">Todas las categorias</option>
+            {% for c in categorias %}
+                <option value="{{ c }}" {% if categoria == c %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+        </select>
+        
+        <button type="submit" class="boton boton-azul">Buscar</button>
+    </form>
+    <div class="rejilla-catalogo">
+        {% for libro in libros %}
+            <article class="tarjeta-catalogo">
+                {% if libro.imagen %}
+                    <a href="{% url 'detalle_libro' libro.pk %}" class="cubierta-imagen">
+                        <img src="{% static libro.imagen %}" alt="{{ libro.titulo }}" style="width: 100%; height: 220px; object-fit: cover;">
+                    </a>
+                {% else %}
+                    <a href="{% url 'detalle_libro' libro.pk %}" class="cubierta cubierta-{{ forloop.counter|add:'0'|divisibleby:4 }}">
+                        <span>{{ libro.categoria|default:"BIBLIOTECA" }}</span>
+                        <strong>{{ libro.titulo }}</strong>
+                        <small>{{ libro.autor }}</small>
+                    </a>
+                {% endif %}
+                
+                <div class="contenido-tarjeta">
+                    <span class="categoria">{{ libro.categoria|default:"General" }}</span>
+                    <h2><a href="{% url 'detalle_libro' libro.pk %}">{{ libro.titulo }}</a></h2>
+                    <p>{{ libro.autor }}</p>
+                    
+                    <div class="datos-stock">
+                        <span><b>{{ libro.total_ejemplares }}</b> ejemplares</span>
+                        <span><b>{{ libro.disponibles }}</b> disponibles</span>
+                    </div>
+                    
+                    <div class="linea-resena">
+                        ★ {{ libro.promedio_resenas|default:"Sin reseñas" }} 
+                        <small>({{ libro.resenas.count }} opiniones)</small>
+                    </div>
+                    
+                    <a class="boton boton-azul boton-ancho" href="{% url 'detalle_libro' libro.pk %}">Ver detalles y reseñas</a>
+                </div>
+            </article>
+        {% empty %}
+            <div class="vacio">No encontramos libros con esos criterios.</div>
+        {% endfor %}
+    </div>
+</main>
+
+<!-- Controles de Paginación -->
+{% if libros.has_other_pages %}
+    <nav class="pagination-container mt-4 d-flex justify-content-center">
+        <ul class="pagination">
+            {% if libros.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ libros.previous_page_number }}{% if q %}&q={{ q }}{% endif %}{% if categoria %}&categoria={{ categoria }}{% endif %}">Anterior</a>
+                </li>
+            {% endif %}
+
+            <li class="page-item disabled">
+                <span class="page-link">Pagina {{ libros.number }} de {{ libros.paginator.num_pages }}</span>
+            </li>
+
+            {% if libros.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ libros.next_page_number }}{% if q %}&q={{ q }}{% endif %}{% if categoria %}&categoria={{ categoria }}{% endif %}">Siguiente</a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+{% endif %}
+{% endblock %}

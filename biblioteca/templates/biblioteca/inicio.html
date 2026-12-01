@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Inicio | Biblioteca INACAP{% endblock %}
+
+{% block content %}
+<section class="portada">
+    <div class="contenedor portada-grid">
+        <div class="portada-texto">
+            <span class="etiqueta etiqueta-clara">SISTEMA DE GESTIoN BIBLIOTECARIA</span>
+            <h1>Un mundo de<br>historias te <em>espera.</em></h1>
+            <p>Encuentra libros, consulta su disponibilidad y administra tus prestamos en un solo lugar.</p>
+            <div class="grupo-botones">
+                <a class="boton boton-rojo" href="{% url 'catalogo' %}">Explorar catalogo <span>→</span></a>
+                {% if not user.is_authenticated %}
+                    <button class="boton boton-transparente" data-bs-toggle="modal" data-bs-target="#accesoModal">Acceder a mi cuenta</button>
+                {% else %}
+                    <a class="boton boton-transparente" href="{% url 'mi_cuenta' %}">Ir a mi cuenta</a>
+                {% endif %}
+            </div>
+            <div class="nota-portada">LECTURA · CONOCIMIENTO · COMUNIDAD</div>
+        </div>
+        <div class="portada-visual">
+            <div class="marco-libros">
+                <div class="libro-demo libro-a"><span>COLECCIÓN<br>DE LECTURA</span><b>01</b></div>
+                <div class="libro-demo libro-b"><span class="flor">✳</span><strong>Ideas que<br>transforman</strong><small>BIBLIOTECA INACAP</small></div>
+                <div class="sello">DESCUBRE<br>ALGO NUEVO</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="resumen">
+    <div class="contenedor resumen-grid">
+        <div>
+            <span class="etiqueta">LA BIBLIOTECA EN CIFRAS</span>
+            <h2>Todo organizado,<br>en un mismo lugar.</h2>
+        </div>
+        <div class="cifra">
+            <strong>{{ libros_total }}</strong>
+            <span>Libros registrados</span>
+        </div>
+        <div class="cifra">
+            <strong>{{ prestamos_total }}</strong>
+            <span>Prestamos activos</span>
+        </div>
+        <div class="cifra">
+            <strong>{{ lectores_total }}</strong>
+            <span>Lectores registrados</span>
+        </div>
+    </div>
+</section>
+
+<section class="seccion-catalogo">
+    <div class="contenedor">
+        <div class="encabezado-seccion">
+            <div>
+                <span class="etiqueta">SELECCION PARA TI</span>
+                <h2>Libros destacados</h2>
+                <p>Explora algunos titulos de nuestro catalogo.</p>
+            </div>
+            <a class="enlace" href="{% url 'catalogo' %}">Ver catalogo completo →</a>
+        </div>
+
+        <div class="rejilla-libros">
+            {% for libro in destacados %}
+                <a class="tarjeta-libro" href="{% url 'detalle_libro' libro.pk %}">
+                    {% if libro.imagen %}
+                        <div class="portada-imagen" style="width: 100%; height: 220px; overflow: hidden;">
+                            <img src="{% static libro.imagen %}" alt="{{ libro.titulo }}" style="width: 100%; height: 100%; object-fit: cover;">
+                        </div>
+                    {% else %}
+                        <div class="portada-libro portada-{{ forloop.counter }}">
+                            <span>LECTURAS<br>INACAP</span>
+                            <b>{{ forloop.counter|stringformat:"02d" }}</b>
+                        </div>
+                    {% endif %}
+
+                    <div class="info-libro">
+                        <small>{{ libro.categoria|default:"LECTURA" }}</small>
+                        <h3>{{ libro.titulo }}</h3>
+                        <p>{{ libro.autor }}</p>
+                        <div class="disponibilidad">
+                            <span></span>{{ libro.disponibles }} disponibles de {{ libro.total_ejemplares }}
+                        </div>
+                    </div>
+                </a>
+            {% empty %}
+                <div class="vacio">Todavía no hay libros destacados. El administrador puede agregar títulos desde el panel.</div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="franja-final">
+    <div class="contenedor franja-contenido">
+        <div>
+            <span class="etiqueta etiqueta-clara">TU PRÓXIMA LECTURA COMIENZA AQUÍ</span>
+            <h2>¿Encontraste un libro que te interesa?</h2>
+        </div>
+        <a class="boton boton-claro" href="{% url 'catalogo' %}">Consultar catálogo →</a>
+    </div>
+</section>
+{% endblock %}

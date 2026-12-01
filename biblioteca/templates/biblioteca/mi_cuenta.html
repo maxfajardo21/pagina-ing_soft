@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Mi cuenta{% endblock %}
+
+{% block content %}
+<main class="contenedor cuerpo-pagina">
+    <span class="etiqueta">ESPACIO PERSONAL</span>
+    <h1>Mi cuenta</h1>
+    <p class="texto-suave">Consulta tus préstamos, reservas y posibles sanciones.</p>
+    
+    <div class="rejilla-panel">
+        <!-- Seccion de Préstamos Activos -->
+        <section class="panel">
+            <h2>Mis préstamos activos</h2>
+            {% for p in prestamos %}
+                <div class="fila-panel">
+                    <div>
+                        <strong>{{ p.ejemplar.libro.titulo }}</strong>
+                        <small>Vencimiento: {{ p.vencimiento|date:"d/m/Y" }}</small>
+                    </div>
+                    <span class="estado estado-activo">Activo</span>
+                </div>
+            {% empty %}
+                <p>No tienes préstamos activos.</p>
+            {% endfor %}
+        </section>
+
+        <!-- Seccion de Reservas -->
+        <section class="panel">
+            <h2>Mis reservas</h2>
+            {% for r in reservas %}
+                <div class="fila-panel">
+                    <div>
+                        <strong>{{ r.libro.titulo }}</strong>
+                        <small>{{ r.get_estado_display }}</small>
+                    </div>
+                </div>
+            {% empty %}
+                <p>No tienes reservas.</p>
+            {% endfor %}
+        </section>
+
+        <!-- Seccion de Multas y Sanciones -->
+        <section class="panel">
+            <h2>Multas y sanciones</h2>
+            {% for m in multas %}
+                <div class="fila-panel">
+                    <div>
+                        <strong>{{ m.motivo }}</strong>
+                        <small>{{ m.fecha|date:"d/m/Y" }}</small>
+                    </div>
+                    <b>${{ m.monto }} CLP</b>
+                </div>
+            {% empty %}
+                <p>No tienes multas pendientes.</p>
+            {% endfor %}
+        </section>
+    </div>
+</main>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}{{ titulo }}{% endblock %}
+
+{% block content %}
+<main class="contenedor cuerpo-pagina">
+    <a class="enlace" href="{% url 'panel_admin' %}">← Volver a administracion</a>
+    
+    <section class="form-panel">
+        <span class="etiqueta">GESTIEN DE BIBLIOTECA</span>
+        <h1>{{ titulo }}</h1>
+        
+        <form method="post" class="mt-4">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="boton boton-rojo mt-3">Guardar cambios</button>
+        </form>
+    </section>
+</main>
+
+<script>
+    document.querySelectorAll('input, select, textarea').forEach(element => {
+        if (!element.classList.contains('form-control') && !element.classList.contains('form-select')) {
+            element.classList.add('form-control');
+        }
+    });
+</script>
+{% endblock %}
