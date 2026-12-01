@@ -21,7 +21,7 @@ jobs:
         ports:
           - 3306:3306
         options: >-
-          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -p2026"
           --health-interval=10s
           --health-timeout=5s
           --health-retries=5
@@ -46,7 +46,7 @@ jobs:
 
       - name: Grant Test DB Permissions
         run: |
-          python -c "import pymysql; conn = pymysql.connect(host='127.0.0.1', port=3306, user='root', password='2026'); cur = conn.cursor(); cur.execute(\"GRANT ALL PRIVILEGES ON *.* TO 'admin'@'%' WITH GRANT OPTION; FLUSH PRIVILEGES;\"); conn.close()"
+          python -c "import pymysql; conn = pymysql.connect(host='127.0.0.1', port=3306, user='root', password='2026'); cur = conn.cursor(); cur.execute(\"GRANT ALL PRIVILEGES ON *.* TO 'admin'@'%' WITH GRANT OPTION\"); cur.execute(\"FLUSH PRIVILEGES\"); conn.commit(); conn.close()"
 
       - name: Run Tests
         run: |
